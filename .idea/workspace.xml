@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="572ea933-6f3d-4d75-866b-2042d1c0aa39" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/copilot.data.migration.agent.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/copilot.data.migration.edit.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/data/bm-bandInfo.csv" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BMBandInfoCsvAnalysisStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BandsViewer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BlackMetalBandsCsvAnalysisStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataAnalysisStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataContext.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataVisualizationStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/EleccionesOdsAnalysisStrategy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/EleccionesViewer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/Main.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/resources/data/bm-bandInfo.csv" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../P2-Maven" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;HectorLMF&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/HectorLMF/DAP-2025-Practica-2--visor-CSV&quot;,
+    &quot;accountId&quot;: &quot;2cdc6ee1-17ce-41a3-b286-ddbabae59f43&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
+  <component name="ProjectId" id="33TS1xoGaomusTkkSDioRoq7xnd" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/ModeladoSoftware/P2-Maven/data",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "D:/ModeladoSoftware/P2-Maven/src/main/java/org/example/Main.java",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\ModeladoSoftware\P2-Maven\data" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.26053.27" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.26053.27" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="572ea933-6f3d-4d75-866b-2042d1c0aa39" name="Changes" comment="" />
+      <created>1759339361168</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1759339361168</updated>
+      <workItem from="1759339362343" duration="27000" />
+      <workItem from="1759339407251" duration="393000" />
+      <workItem from="1759339824291" duration="1136000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
