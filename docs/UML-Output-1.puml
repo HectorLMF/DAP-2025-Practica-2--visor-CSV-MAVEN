@@ -1,0 +1,67 @@
+@startuml
+class org.example.ui.EleccionesViewer {
+- JTable table
+- JComboBox<String> categoryCombo
+- List<String[]> rawData
++ String getSelectedCategory()
++ {static} void main(String[])
+}
+
+
+interface org.example.analysis.DataAnalysisStrategy {
+~ Object analyze(String)
+}
+
+interface org.example.visualization.DataVisualizationStrategy {
+~ void visualize(Object)
+}
+
+class org.example.analysis.BMBandInfoCsvAnalysisStrategy {
++ Object analyze(String)
+- String[] parseCsvLine(String)
+}
+
+class org.example.analysis.EleccionesOdsAnalysisStrategy {
++ Object analyze(String)
+- String[] parseCsvLine(String)
+}
+
+class org.example.Main {
++ {static} void main(String[])
+}
+
+class org.example.analysis.BlackMetalBandsCsvAnalysisStrategy {
++ Object analyze(String)
+- String[] parseCsvLine(String)
+}
+
+class org.example.ui.BandsViewer {
+- JTable table
+- JComboBox<String> categoryCombo
+- List<String[]> rawData
+- double zoomFactor
+- JFrame chartFrame
+- ChartPanel chartPanel
++ String getSelectedCategory()
++ void showBarChart()
+- void changeScale(double)
+}
+
+
+class org.example.context.DataContext {
+- DataAnalysisStrategy analysisStrategy
+- DataVisualizationStrategy visualizationStrategy
++ void setAnalysisStrategy(DataAnalysisStrategy)
++ void setVisualizationStrategy(DataVisualizationStrategy)
++ void execute(String)
+}
+
+
+
+
+org.example.ui.JFrame <|-- org.example.ui.EleccionesViewer
+org.example.analysis.DataAnalysisStrategy <|.. org.example.analysis.BMBandInfoCsvAnalysisStrategy
+org.example.analysis.DataAnalysisStrategy <|.. org.example.analysis.EleccionesOdsAnalysisStrategy
+org.example.analysis.DataAnalysisStrategy <|.. org.example.analysis.BlackMetalBandsCsvAnalysisStrategy
+org.example.ui.JFrame <|-- org.example.ui.BandsViewer
+@enduml

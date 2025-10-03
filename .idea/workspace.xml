@@ -5,25 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="572ea933-6f3d-4d75-866b-2042d1c0aa39" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/copilot.data.migration.agent.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/copilot.data.migration.edit.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/data/bm-bandInfo.csv" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BMBandInfoCsvAnalysisStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BandsViewer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/BlackMetalBandsCsvAnalysisStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataAnalysisStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataContext.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/DataVisualizationStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/EleccionesOdsAnalysisStrategy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/EleccionesViewer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/java/org/example/Main.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../P2-Maven/src/main/resources/data/bm-bandInfo.csv" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/copilotDiffState.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/BandsViewer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/BandsViewer.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -31,7 +18,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../P2-Maven" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -49,7 +36,6 @@
   &quot;associatedIndex&quot;: 6
 }</component>
   <component name="ProjectId" id="33TS1xoGaomusTkkSDioRoq7xnd" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -58,32 +44,31 @@
   "keyToString": {
     "Application.Main.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/ModeladoSoftware/P2-Maven/data",
+    "last_opened_file_path": "/home/alumnos.ull.es/da/alu0100595604/Escritorio/DAP - P2/DAP-2025-Practica-2--visor-CSV-MAVEN/data",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "onboarding.tips.debug.path": "D:/ModeladoSoftware/P2-Maven/src/main/java/org/example/Main.java",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/data" />
       <recent name="D:\ModeladoSoftware\P2-Maven\data" />
     </key>
-  </component>
-  <component name="SharedIndexes">
-    <attachedChunks>
-      <set>
-        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.26053.27" />
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.26053.27" />
-      </set>
-    </attachedChunks>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
