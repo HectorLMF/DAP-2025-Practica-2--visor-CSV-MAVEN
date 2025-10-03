@@ -152,10 +152,25 @@ public class BandsViewer extends JFrame {
             pagePanel.add(pageLabel);
             pagePanel.add(nextPageButton);
 
-            // Panel inferior que contiene filtros y paginación
+            // Panel de ordenación en la fila inferior
+            JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            JComboBox<String> sortOrderCombo = new JComboBox<>(new String[]{"Mayor a menor", "Menor a mayor"});
+            JComboBox<String> sortFieldCombo = new JComboBox<>(headers);
+            JButton applySortButton = new JButton("Ordenar");
+            sortPanel.add(new JLabel("Ordenar por:"));
+            sortPanel.add(sortFieldCombo);
+            sortPanel.add(sortOrderCombo);
+            sortPanel.add(applySortButton);
+
+            // Panel inferior con dos filas: filtros/paginación y ordenación
             JPanel bottomPanel = new JPanel(new BorderLayout());
-            bottomPanel.add(filterPanel, BorderLayout.WEST);
-            bottomPanel.add(pagePanel, BorderLayout.EAST);
+            JPanel bottomRow1 = new JPanel(new BorderLayout());
+            bottomRow1.add(filterPanel, BorderLayout.WEST);
+            bottomRow1.add(pagePanel, BorderLayout.EAST);
+            JPanel bottomRow2 = new JPanel(new BorderLayout());
+            bottomRow2.add(sortPanel, BorderLayout.WEST);
+            bottomPanel.add(bottomRow1, BorderLayout.NORTH);
+            bottomPanel.add(bottomRow2, BorderLayout.SOUTH);
             add(bottomPanel, BorderLayout.SOUTH);
 
             // Actualizar valores únicos al cambiar campo
@@ -193,6 +208,42 @@ public class BandsViewer extends JFrame {
             // Quitar filtro
             clearFilterButton.addActionListener(e -> {
                 filteredData = null;
+                currentPage = 1;
+                updateTable();
+            });
+
+            // Aplicar ordenación
+            applySortButton.addActionListener(e -> {
+                int sortIndex = sortFieldCombo.getSelectedIndex();
+                boolean descending = sortOrderCombo.getSelectedIndex() == 0;
+                List<String[]> dataToSort = getCurrentData();
+                if (dataToSort.size() <= 1) return;
+                List<String[]> rows = new java.util.ArrayList<>(dataToSort.subList(1, dataToSort.size()));
+                try {
+                    rows.sort((a, b) -> {
+                        String va = a[sortIndex].replace(',', '.');
+                        String vb = b[sortIndex].replace(',', '.');
+                        double da, db;
+                        try {
+                            da = Double.parseDouble(va);
+                            db = Double.parseDouble(vb);
+                        } catch (NumberFormatException ex) {
+                            return descending ? vb.compareTo(va) : va.compareTo(vb);
+                        }
+                        return descending ? Double.compare(db, da) : Double.compare(da, db);
+                    });
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, "Error al ordenar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                List<String[]> sorted = new java.util.ArrayList<>();
+                sorted.add(headers);
+                sorted.addAll(rows);
+                if (filteredData != null) {
+                    filteredData = sorted;
+                } else {
+                    rawData = sorted;
+                }
                 currentPage = 1;
                 updateTable();
             });
@@ -327,7 +378,7 @@ public class BandsViewer extends JFrame {
 
     // Gráfica de barras para 1 variable personalizada
     private void showBarChartCustom(String category) {
-        List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
+        List<String[]> dataToShow = getCurrentData();
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         int categoryIndex = -1;
         for (int i = 0; i < headers.length; i++) {
@@ -337,8 +388,8 @@ public class BandsViewer extends JFrame {
             }
         }
         if (categoryIndex == -1) return;
-        java.util.Map<String, String> valueLabels = new java.util.HashMap<>();
-        java.util.Map<String, Integer> valueCounts = new java.util.HashMap<>();
+        java.util.LinkedHashMap<String, String> valueLabels = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashMap<String, Integer> valueCounts = new java.util.LinkedHashMap<>();
         int start = (currentPage - 1) * pageSize + 1;
         int end = Math.min(start + pageSize, dataToShow.size());
         for (int i = start; i < end; i++) {
@@ -346,7 +397,6 @@ public class BandsViewer extends JFrame {
             if (row.length != headers.length) continue;
             String value = row[categoryIndex];
             valueCounts.put(value, valueCounts.getOrDefault(value, 0) + 1);
-            // Construir label con el resto de campos
             StringBuilder labelBuilder = new StringBuilder();
             for (int j = 0; j < headers.length; j++) {
                 if (j != categoryIndex) {
@@ -363,8 +413,8 @@ public class BandsViewer extends JFrame {
             JOptionPane.showMessageDialog(this, "No hay datos válidos para la categoría seleccionada en esta página.");
             return;
         }
-        for (java.util.Map.Entry<String, Integer> entry : valueCounts.entrySet()) {
-            dataset.addValue(entry.getValue(), category, entry.getKey());
+        for (String key : valueCounts.keySet()) {
+            dataset.addValue(valueCounts.get(key), category, key);
         }
         JFreeChart barChart = ChartFactory.createBarChart(
                 "Frecuencia de valores en: " + category + " (Página " + currentPage + ")",
@@ -381,7 +431,6 @@ public class BandsViewer extends JFrame {
         org.jfree.chart.renderer.category.BarRenderer renderer = (org.jfree.chart.renderer.category.BarRenderer) plot.getRenderer();
         renderer.setDefaultItemLabelFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12));
         renderer.setItemMargin(0.3);
-        // Añadir tooltips con el resto de info
         renderer.setDefaultToolTipGenerator((dataset1, row, column) -> {
             String key = (String) dataset1.getColumnKey(column);
             String label = valueLabels.getOrDefault(key, "");
@@ -405,7 +454,7 @@ public class BandsViewer extends JFrame {
 
     // Gráfica de barras agrupadas para 2 variables
     private void showGroupedBarChart(String fieldX, String fieldY) {
-        List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
+        List<String[]> dataToShow = getCurrentData();
         int indexX = -1, indexY = -1;
         for (int i = 0; i < headers.length; i++) {
             if (headers[i].equals(fieldX)) indexX = i;
