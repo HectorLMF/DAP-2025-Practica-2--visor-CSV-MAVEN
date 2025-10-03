@@ -91,6 +91,9 @@ public class BandsViewer extends JFrame {
             this.headers = rawData.get(0);
             fieldCombo1 = new JComboBox<>(headers);
             fieldCombo2 = new JComboBox<>(headers);
+            // Listeners para actualizar el panel dinámico al cambiar campos
+            fieldCombo1.addActionListener(e -> updateDynamicPanel());
+            fieldCombo2.addActionListener(e -> updateDynamicPanel());
             entriesCombo = new JComboBox<>(new Integer[]{10, 20, 50, 100});
             entriesCombo.setSelectedItem(pageSize);
             generateChartButton = new JButton("Generar gráfica");
@@ -111,7 +114,20 @@ public class BandsViewer extends JFrame {
                 if (modeCombo.getSelectedIndex() == 0) {
                     showBarChartCustom((String) fieldCombo1.getSelectedItem());
                 } else {
-                    showGroupedBarChart((String) fieldCombo1.getSelectedItem(), (String) fieldCombo2.getSelectedItem());
+                    String chartType = (String) chartTypeCombo.getSelectedItem();
+                    String xField = (String) fieldCombo1.getSelectedItem();
+                    String yField = (String) fieldCombo2.getSelectedItem();
+                    switch (chartType) {
+                        case "Barras agrupadas":
+                            showGroupedBarChart(xField, yField);
+                            break;
+                        case "Dispersión":
+                            showScatterChart(xField, yField);
+                            break;
+                        // Otros tipos: implementar si lo necesitas
+                        default:
+                            JOptionPane.showMessageDialog(this, "Tipo de gráfica no implementado.");
+                    }
                 }
             });
 
@@ -298,6 +314,31 @@ public class BandsViewer extends JFrame {
         }
     }
 
+    // Detecta si un campo es cuantitativo (numérico)
+    private boolean isQuantitative(String field) {
+        int idx = -1;
+        for (int i = 0; i < headers.length; i++) {
+            if (headers[i].equals(field)) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx == -1) return false;
+        List<String[]> data = getCurrentData();
+        for (int i = 1; i < data.size(); i++) {
+            String v = data.get(i)[idx].replace(',', '.');
+            if (v.isEmpty()) continue;
+            try {
+                Double.parseDouble(v);
+            } catch (NumberFormatException ex) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Panel dinámico para controles según modo
+    private JComboBox<String> chartTypeCombo;
     private void updateDynamicPanel() {
         dynamicPanel.removeAll();
         if (modeCombo.getSelectedIndex() == 0) { // 1 variable
@@ -313,11 +354,32 @@ public class BandsViewer extends JFrame {
             dynamicPanel.add(fieldCombo2);
             dynamicPanel.add(new JLabel("Entradas:"));
             dynamicPanel.add(entriesCombo);
+            // Detectar tipos y mostrar combo de gráficas
+            String xField = (String) fieldCombo1.getSelectedItem();
+            String yField = (String) fieldCombo2.getSelectedItem();
+            boolean xQuant = isQuantitative(xField);
+            boolean yQuant = isQuantitative(yField);
+            chartTypeCombo = new JComboBox<>();
+            if (!xQuant && yQuant) {
+                chartTypeCombo.addItem("Barras agrupadas");
+                chartTypeCombo.addItem("Boxplot");
+            } else if (!xQuant && !yQuant) {
+                chartTypeCombo.addItem("Heatmap");
+                chartTypeCombo.addItem("Mosaico");
+            } else if (xQuant && yQuant) {
+                chartTypeCombo.addItem("Dispersión");
+                chartTypeCombo.addItem("Líneas");
+            } else {
+                chartTypeCombo.addItem("No soportado");
+            }
+            dynamicPanel.add(new JLabel("Tipo de gráfica:"));
+            dynamicPanel.add(chartTypeCombo);
             dynamicPanel.add(generateChartButton);
         }
         dynamicPanel.revalidate();
         dynamicPanel.repaint();
     }
+
 
     private void updateBarChart() {
         List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
@@ -500,6 +562,51 @@ public class BandsViewer extends JFrame {
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         if (chartFrame != null) chartFrame.dispose();
         chartFrame = new JFrame("Gráfica de barras agrupadas");
+        chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        chartFrame.add(scrollPane);
+        chartFrame.pack();
+        chartFrame.setLocationRelativeTo(this);
+        chartFrame.setVisible(true);
+    }
+
+    // Gráfica de dispersión para 2 variables cuantitativas
+    private void showScatterChart(String fieldX, String fieldY) {
+        List<String[]> dataToShow = getCurrentData();
+        int indexX = -1, indexY = -1;
+        for (int i = 0; i < headers.length; i++) {
+            if (headers[i].equals(fieldX)) indexX = i;
+            if (headers[i].equals(fieldY)) indexY = i;
+        }
+        if (indexX == -1 || indexY == -1) return;
+        org.jfree.data.xy.XYSeries series = new org.jfree.data.xy.XYSeries(fieldX + " vs " + fieldY);
+        int start = (currentPage - 1) * pageSize + 1;
+        int end = Math.min(start + pageSize, dataToShow.size());
+        for (int i = start; i < end; i++) {
+            String[] row = dataToShow.get(i);
+            if (row.length != headers.length) continue;
+            try {
+                double x = Double.parseDouble(row[indexX].replace(',', '.'));
+                double y = Double.parseDouble(row[indexY].replace(',', '.'));
+                series.add(x, y);
+            } catch (NumberFormatException ex) {
+                // Ignorar valores no numéricos
+            }
+        }
+        org.jfree.data.xy.XYSeriesCollection dataset = new org.jfree.data.xy.XYSeriesCollection(series);
+        JFreeChart scatterChart = org.jfree.chart.ChartFactory.createScatterPlot(
+                fieldX + " vs " + fieldY + " (Página " + currentPage + ")",
+                fieldX,
+                fieldY,
+                dataset,
+                org.jfree.chart.plot.PlotOrientation.VERTICAL,
+                true, true, false);
+        chartPanel = new ChartPanel(scatterChart);
+        chartPanel.setPreferredSize(new Dimension(800, 600));
+        JScrollPane scrollPane = new JScrollPane(chartPanel);
+        scrollPane.setPreferredSize(new Dimension(800, 600));
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        if (chartFrame != null) chartFrame.dispose();
+        chartFrame = new JFrame("Gráfica de dispersión");
         chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         chartFrame.add(scrollPane);
         chartFrame.pack();

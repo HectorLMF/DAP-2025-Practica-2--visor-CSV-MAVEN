@@ -7,7 +7,6 @@
     <list default="true" id="572ea933-6f3d-4d75-866b-2042d1c0aa39" name="Changes" comment="">
       <change afterPath="$PROJECT_DIR$/data/resultados_elecciones.csv" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/src/main/java/org/example/ui/DatasetSelectorDialog.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/copilotDiffState.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
