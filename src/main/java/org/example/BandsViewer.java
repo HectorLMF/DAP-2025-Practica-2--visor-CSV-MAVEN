@@ -32,6 +32,13 @@ public class BandsViewer extends JFrame {
     private JButton applyFilterButton;
     private JButton cancelFilterButton;
     private List<String[]> filteredData;
+    private JComboBox<String> modeCombo;
+    private JComboBox<String> fieldCombo1;
+    private JComboBox<String> fieldCombo2;
+    private JComboBox<Integer> entriesCombo;
+    private JButton generateChartButton;
+    private JPanel dynamicPanel;
+    private String[] headers;
 
     public BandsViewer(DataAnalysisStrategy strategy) {
         setTitle("Visualizador de Bandas Black Metal");
@@ -49,17 +56,14 @@ public class BandsViewer extends JFrame {
             JScrollPane scrollPane = new JScrollPane(table);
             add(scrollPane, BorderLayout.CENTER);
 
-            categoryCombo = new JComboBox<>(headers);
-            JButton barChartButton = new JButton("Mostrar gráfica de barras");
+            // Panel superior para controles
+            JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            // Controles de zoom
             JButton zoomInButton = new JButton("Aumentar escala");
             JButton zoomOutButton = new JButton("Reducir escala");
-            barChartButton.addActionListener(e -> showBarChart());
             zoomInButton.addActionListener(e -> changeScale(1.2));
             zoomOutButton.addActionListener(e -> changeScale(0.8));
-            JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            topPanel.add(new JLabel("Selecciona categoría:"));
-            topPanel.add(categoryCombo);
-            topPanel.add(barChartButton);
             topPanel.add(zoomInButton);
             topPanel.add(zoomOutButton);
 
@@ -74,10 +78,62 @@ public class BandsViewer extends JFrame {
             topPanel.add(new JLabel("Elementos por página:"));
             topPanel.add(pageSizeCombo);
 
-            // Navegación de páginas (ahora alineada a la derecha)
+            // Selector de modo (1 variable / 2 variables)
+            modeCombo = new JComboBox<>(new String[]{"1 variable", "2 variables"});
+            topPanel.add(new JLabel("Modo:"));
+            topPanel.add(modeCombo);
+
+            // Panel dinámico para controles según modo
+            dynamicPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            topPanel.add(dynamicPanel);
+
+            // Inicializar combos de campos y entradas
+            this.headers = rawData.get(0);
+            fieldCombo1 = new JComboBox<>(headers);
+            fieldCombo2 = new JComboBox<>(headers);
+            entriesCombo = new JComboBox<>(new Integer[]{10, 20, 50, 100});
+            entriesCombo.setSelectedItem(pageSize);
+            generateChartButton = new JButton("Generar gráfica");
+
+            // Listener para cambiar controles según modo
+            modeCombo.addActionListener(e -> updateDynamicPanel());
+            updateDynamicPanel();
+
+            // Listener para nº de entradas
+            entriesCombo.addActionListener(e -> {
+                pageSize = (Integer) entriesCombo.getSelectedItem();
+                currentPage = 1;
+                updateTable();
+            });
+
+            // Listener para generar gráfica
+            generateChartButton.addActionListener(e -> {
+                if (modeCombo.getSelectedIndex() == 0) {
+                    showBarChartCustom((String) fieldCombo1.getSelectedItem());
+                } else {
+                    showGroupedBarChart((String) fieldCombo1.getSelectedItem(), (String) fieldCombo2.getSelectedItem());
+                }
+            });
+
+            add(topPanel, BorderLayout.NORTH);
+
+            // Panel de filtros en la parte inferior izquierda
+            JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            JComboBox<String> filterFieldCombo = new JComboBox<>(headers);
+            JComboBox<String> filterValueCombo = new JComboBox<>();
+            JButton applyFilterButton = new JButton("Aplicar filtro");
+            JButton clearFilterButton = new JButton("Quitar filtro");
+            filterPanel.add(new JLabel("Filtrar por:"));
+            filterPanel.add(filterFieldCombo);
+            filterPanel.add(new JLabel("Valor:"));
+            filterPanel.add(filterValueCombo);
+            filterPanel.add(applyFilterButton);
+            filterPanel.add(clearFilterButton);
+
+            // Panel de paginación en la parte inferior derecha
+            pageLabel = new JLabel();
             prevPageButton = new JButton("Anterior");
             nextPageButton = new JButton("Siguiente");
-            pageLabel = new JLabel();
             prevPageButton.addActionListener(e -> {
                 if (currentPage > 1) {
                     currentPage--;
@@ -85,7 +141,7 @@ public class BandsViewer extends JFrame {
                 }
             });
             nextPageButton.addActionListener(e -> {
-                int totalPages = (int) Math.ceil((rawData.size() - 1) / (double) pageSize);
+                int totalPages = (int) Math.ceil((getCurrentData().size() - 1) / (double) pageSize);
                 if (currentPage < totalPages) {
                     currentPage++;
                     updateTable();
@@ -95,35 +151,17 @@ public class BandsViewer extends JFrame {
             pagePanel.add(prevPageButton);
             pagePanel.add(pageLabel);
             pagePanel.add(nextPageButton);
+
+            // Panel inferior que contiene filtros y paginación
             JPanel bottomPanel = new JPanel(new BorderLayout());
+            bottomPanel.add(filterPanel, BorderLayout.WEST);
             bottomPanel.add(pagePanel, BorderLayout.EAST);
             add(bottomPanel, BorderLayout.SOUTH);
 
-            // Panel de filtros debajo de la tabla
-            filterFieldCombo = new JComboBox<>(headers);
-            filterValueCombo = new JComboBox<>();
-            applyFilterButton = new JButton("Aplicar filtro");
-            cancelFilterButton = new JButton("Cancelar filtro");
-            JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            filterPanel.add(new JLabel("Filtrar por campo:"));
-            filterPanel.add(filterFieldCombo);
-            filterPanel.add(new JLabel("Valor:"));
-            filterPanel.add(filterValueCombo);
-            filterPanel.add(applyFilterButton);
-            filterPanel.add(cancelFilterButton);
-            add(filterPanel, BorderLayout.AFTER_LAST_LINE);
-
-            // Rellenar valores únicos al cambiar campo
+            // Actualizar valores únicos al cambiar campo
             filterFieldCombo.addActionListener(e -> {
-                String selectedField = (String) filterFieldCombo.getSelectedItem();
                 filterValueCombo.removeAllItems();
-                int fieldIndex = -1;
-                for (int i = 0; i < headers.length; i++) {
-                    if (headers[i].equals(selectedField)) {
-                        fieldIndex = i;
-                        break;
-                    }
-                }
+                int fieldIndex = filterFieldCombo.getSelectedIndex();
                 java.util.Set<String> values = new java.util.TreeSet<>();
                 for (int i = 1; i < rawData.size(); i++) {
                     String[] row = rawData.get(i);
@@ -133,25 +171,18 @@ public class BandsViewer extends JFrame {
                 }
                 for (String v : values) filterValueCombo.addItem(v);
             });
-            // Inicializar valores únicos del primer campo
             filterFieldCombo.setSelectedIndex(0);
 
+            // Aplicar filtro
             applyFilterButton.addActionListener(e -> {
-                filterField = (String) filterFieldCombo.getSelectedItem();
-                filterValue = (String) filterValueCombo.getSelectedItem();
-                if (filterField != null && filterValue != null) {
-                    int fieldIndex = -1;
-                    for (int i = 0; i < headers.length; i++) {
-                        if (headers[i].equals(filterField)) {
-                            fieldIndex = i;
-                            break;
-                        }
-                    }
+                int fieldIndex = filterFieldCombo.getSelectedIndex();
+                String value = (String) filterValueCombo.getSelectedItem();
+                if (value != null) {
                     filteredData = new java.util.ArrayList<>();
                     filteredData.add(headers);
                     for (int i = 1; i < rawData.size(); i++) {
                         String[] row = rawData.get(i);
-                        if (row.length == headers.length && row[fieldIndex].equals(filterValue)) {
+                        if (row.length == headers.length && row[fieldIndex].equals(value)) {
                             filteredData.add(row);
                         }
                     }
@@ -159,9 +190,8 @@ public class BandsViewer extends JFrame {
                     updateTable();
                 }
             });
-            cancelFilterButton.addActionListener(e -> {
-                filterField = null;
-                filterValue = null;
+            // Quitar filtro
+            clearFilterButton.addActionListener(e -> {
                 filteredData = null;
                 currentPage = 1;
                 updateTable();
@@ -187,8 +217,13 @@ public class BandsViewer extends JFrame {
         }
     }
 
+    // Devuelve los datos actuales (filtrados o no)
+    private List<String[]> getCurrentData() {
+        return (filteredData != null) ? filteredData : rawData;
+    }
+
     private void updateTable() {
-        List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
+        List<String[]> dataToShow = getCurrentData();
         if (dataToShow == null || dataToShow.isEmpty()) return;
         String[] headers = dataToShow.get(0);
         DefaultTableModel model = new DefaultTableModel(headers, 0);
@@ -204,8 +239,33 @@ public class BandsViewer extends JFrame {
         nextPageButton.setEnabled(currentPage < totalPages);
         // Actualizar gráfica si está abierta
         if (chartFrame != null && chartFrame.isVisible()) {
-            updateBarChart();
+            if (modeCombo.getSelectedIndex() == 0) {
+                showBarChartCustom((String) fieldCombo1.getSelectedItem());
+            } else {
+                showGroupedBarChart((String) fieldCombo1.getSelectedItem(), (String) fieldCombo2.getSelectedItem());
+            }
         }
+    }
+
+    private void updateDynamicPanel() {
+        dynamicPanel.removeAll();
+        if (modeCombo.getSelectedIndex() == 0) { // 1 variable
+            dynamicPanel.add(new JLabel("Campo:"));
+            dynamicPanel.add(fieldCombo1);
+            dynamicPanel.add(new JLabel("Entradas:"));
+            dynamicPanel.add(entriesCombo);
+            dynamicPanel.add(generateChartButton);
+        } else { // 2 variables
+            dynamicPanel.add(new JLabel("Campo X:"));
+            dynamicPanel.add(fieldCombo1);
+            dynamicPanel.add(new JLabel("Campo Y:"));
+            dynamicPanel.add(fieldCombo2);
+            dynamicPanel.add(new JLabel("Entradas:"));
+            dynamicPanel.add(entriesCombo);
+            dynamicPanel.add(generateChartButton);
+        }
+        dynamicPanel.revalidate();
+        dynamicPanel.repaint();
     }
 
     private void updateBarChart() {
@@ -265,12 +325,11 @@ public class BandsViewer extends JFrame {
         chartFrame.pack();
     }
 
-    public void showBarChart() {
+    // Gráfica de barras para 1 variable personalizada
+    private void showBarChartCustom(String category) {
         List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
-        String category = getSelectedCategory();
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         int categoryIndex = -1;
-        String[] headers = dataToShow.get(0);
         for (int i = 0; i < headers.length; i++) {
             if (headers[i].equals(category)) {
                 categoryIndex = i;
@@ -278,6 +337,7 @@ public class BandsViewer extends JFrame {
             }
         }
         if (categoryIndex == -1) return;
+        java.util.Map<String, String> valueLabels = new java.util.HashMap<>();
         java.util.Map<String, Integer> valueCounts = new java.util.HashMap<>();
         int start = (currentPage - 1) * pageSize + 1;
         int end = Math.min(start + pageSize, dataToShow.size());
@@ -286,6 +346,14 @@ public class BandsViewer extends JFrame {
             if (row.length != headers.length) continue;
             String value = row[categoryIndex];
             valueCounts.put(value, valueCounts.getOrDefault(value, 0) + 1);
+            // Construir label con el resto de campos
+            StringBuilder labelBuilder = new StringBuilder();
+            for (int j = 0; j < headers.length; j++) {
+                if (j != categoryIndex) {
+                    labelBuilder.append(headers[j]).append(": ").append(row[j]).append(" | ");
+                }
+            }
+            valueLabels.put(value, labelBuilder.toString());
         }
         if (valueCounts.size() > MAX_BARS_PER_PAGE) {
             JOptionPane.showMessageDialog(this, "Demasiados valores individuales en la página (" + valueCounts.size() + "). Limita el nº de elementos por página o elige otra categoría.", "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -307,21 +375,82 @@ public class BandsViewer extends JFrame {
                 false, true, false);
         org.jfree.chart.plot.CategoryPlot plot = barChart.getCategoryPlot();
         org.jfree.chart.axis.CategoryAxis axis = plot.getDomainAxis();
-        axis.setCategoryLabelPositions(org.jfree.chart.axis.CategoryLabelPositions.createUpRotationLabelPositions(Math.PI / 2)); // Rotar 90° vertical
+        axis.setCategoryLabelPositions(org.jfree.chart.axis.CategoryLabelPositions.createUpRotationLabelPositions(Math.PI / 2));
         axis.setTickLabelFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
         axis.setMaximumCategoryLabelWidthRatio(1.0f);
         org.jfree.chart.renderer.category.BarRenderer renderer = (org.jfree.chart.renderer.category.BarRenderer) plot.getRenderer();
         renderer.setDefaultItemLabelFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12));
-        renderer.setItemMargin(0.3); // Más espacio entre barras
+        renderer.setItemMargin(0.3);
+        // Añadir tooltips con el resto de info
+        renderer.setDefaultToolTipGenerator((dataset1, row, column) -> {
+            String key = (String) dataset1.getColumnKey(column);
+            String label = valueLabels.getOrDefault(key, "");
+            return key + "\n" + label;
+        });
         chartPanel = new ChartPanel(barChart);
         int baseWidth = 800, baseHeight = 600;
-        int chartWidth = Math.max((int)(baseWidth * zoomFactor), valueCounts.size() * 40); // Asegura espacio por barra
+        int chartWidth = Math.max((int)(baseWidth * zoomFactor), valueCounts.size() * 40);
         chartPanel.setPreferredSize(new Dimension(chartWidth, (int)(baseHeight * zoomFactor)));
         JScrollPane scrollPane = new JScrollPane(chartPanel);
         scrollPane.setPreferredSize(new Dimension(800, 600));
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         if (chartFrame != null) chartFrame.dispose();
         chartFrame = new JFrame("Gráfica de barras");
+        chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        chartFrame.add(scrollPane);
+        chartFrame.pack();
+        chartFrame.setLocationRelativeTo(this);
+        chartFrame.setVisible(true);
+    }
+
+    // Gráfica de barras agrupadas para 2 variables
+    private void showGroupedBarChart(String fieldX, String fieldY) {
+        List<String[]> dataToShow = (filteredData != null) ? filteredData : rawData;
+        int indexX = -1, indexY = -1;
+        for (int i = 0; i < headers.length; i++) {
+            if (headers[i].equals(fieldX)) indexX = i;
+            if (headers[i].equals(fieldY)) indexY = i;
+        }
+        if (indexX == -1 || indexY == -1) return;
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        int start = (currentPage - 1) * pageSize + 1;
+        int end = Math.min(start + pageSize, dataToShow.size());
+        for (int i = start; i < end; i++) {
+            String[] row = dataToShow.get(i);
+            if (row.length != headers.length) continue;
+            String xValue = row[indexX];
+            String yValueStr = row[indexY].replace(',', '.');
+            double yValue;
+            try {
+                yValue = Double.parseDouble(yValueStr);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El campo Y debe ser numérico.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            dataset.addValue(yValue, fieldY, xValue);
+        }
+        JFreeChart barChart = ChartFactory.createBarChart(
+                fieldY + " por " + fieldX + " (Página " + currentPage + ")",
+                fieldX,
+                fieldY,
+                dataset,
+                PlotOrientation.VERTICAL,
+                false, true, false);
+        org.jfree.chart.plot.CategoryPlot plot = barChart.getCategoryPlot();
+        org.jfree.chart.axis.CategoryAxis axis = plot.getDomainAxis();
+        axis.setCategoryLabelPositions(org.jfree.chart.axis.CategoryLabelPositions.createUpRotationLabelPositions(Math.PI / 2));
+        axis.setTickLabelFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
+        axis.setMaximumCategoryLabelWidthRatio(1.0f);
+        org.jfree.chart.renderer.category.BarRenderer renderer = (org.jfree.chart.renderer.category.BarRenderer) plot.getRenderer();
+        renderer.setDefaultItemLabelFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12));
+        renderer.setItemMargin(0.3);
+        chartPanel = new ChartPanel(barChart);
+        chartPanel.setPreferredSize(new Dimension(800, 600));
+        JScrollPane scrollPane = new JScrollPane(chartPanel);
+        scrollPane.setPreferredSize(new Dimension(800, 600));
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        if (chartFrame != null) chartFrame.dispose();
+        chartFrame = new JFrame("Gráfica de barras agrupadas");
         chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         chartFrame.add(scrollPane);
         chartFrame.pack();

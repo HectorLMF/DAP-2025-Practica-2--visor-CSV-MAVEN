@@ -7,9 +7,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BMBandInfoCsvAnalysisStrategy implements DataAnalysisStrategy {
+    private String csvPath = "data/bm-bandInfo.csv";
+
+    public BMBandInfoCsvAnalysisStrategy() {}
+    public BMBandInfoCsvAnalysisStrategy(String csvPath) {
+        if (csvPath != null && !csvPath.isEmpty()) {
+            this.csvPath = csvPath;
+        }
+    }
+
     @Override
     public Object analyze(String url) throws Exception {
-        String localPath = "data/bm-bandInfo.csv";
+        String localPath = (csvPath != null) ? csvPath : "data/bm-bandInfo.csv";
         File file = new File(localPath);
         if (!file.exists()) {
             throw new Exception("El archivo local '" + localPath + "' no existe. Colócalo manualmente en la carpeta /data.");
@@ -28,10 +37,11 @@ public class BMBandInfoCsvAnalysisStrategy implements DataAnalysisStrategy {
         List<String> result = new ArrayList<>();
         boolean inQuotes = false;
         StringBuilder sb = new StringBuilder();
+        char separator = line.contains(";") ? ';' : ',';
         for (char c : line.toCharArray()) {
             if (c == '"') {
                 inQuotes = !inQuotes;
-            } else if (c == ',' && !inQuotes) {
+            } else if (c == separator && !inQuotes) {
                 result.add(sb.toString());
                 sb.setLength(0);
             } else {
