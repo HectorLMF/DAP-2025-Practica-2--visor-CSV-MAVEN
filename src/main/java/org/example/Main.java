@@ -5,6 +5,7 @@ import org.example.analysis.XmlAnalysisStrategy;
 import org.example.DataContext;
 import org.example.ui.DataViewer;
 import org.example.ui.DatasetSelectorDialog;
+import org.example.util.Utils;
 
 import javax.swing.*;
 import java.util.List;
@@ -13,7 +14,7 @@ public class Main {
     public static void main(String[] args) {
         javax.swing.SwingUtilities.invokeLater(() -> {
             String dataDir = "data";
-            List<String> datasets = DatasetSelectorDialog.detectDatasets(dataDir);
+            List<String> datasets = Utils.detectDatasets(dataDir);
             // Mostrar el diálogo de selección siempre al iniciar (aunque no haya archivos CSV detectados)
             DatasetSelectorDialog dialog = new DatasetSelectorDialog(null, datasets);
             dialog.setVisible(true);

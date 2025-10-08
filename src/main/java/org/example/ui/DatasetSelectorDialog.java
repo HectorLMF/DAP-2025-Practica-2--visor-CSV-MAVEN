@@ -3,16 +3,13 @@ package org.example.ui;
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
-import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import javax.swing.SwingWorker;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.SwingUtilities;
 import java.util.List;
-import java.util.ArrayList;
+import org.example.util.Utils;
 
 public class DatasetSelectorDialog extends JDialog {
     private final JComboBox<String> datasetCombo;
@@ -79,9 +76,7 @@ public class DatasetSelectorDialog extends JDialog {
             SwingWorker<Void, Void> worker = new SwingWorker<>() {
                 @Override
                 protected Void doInBackground() throws Exception {
-                    try (InputStream in = url.openStream()) {
-                        Files.copy(in, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                    }
+                    Utils.downloadUrlToFile(url, outFile.toPath());
                     return null;
                 }
 
@@ -89,7 +84,7 @@ public class DatasetSelectorDialog extends JDialog {
                 protected void done() {
                     try {
                         get(); // rethrow exceptions
-                        java.util.List<String> updated = detectDatasets("data");
+                        java.util.List<String> updated = Utils.detectDatasets("data");
                         SwingUtilities.invokeLater(() -> datasetCombo.setModel(new DefaultComboBoxModel<>(updated.toArray(new String[0]))));
                         JOptionPane.showMessageDialog(DatasetSelectorDialog.this, "Fichero guardado en data/" + outFile.getName(), "Éxito", JOptionPane.INFORMATION_MESSAGE);
                     } catch (InterruptedException e) {
@@ -129,13 +124,4 @@ public class DatasetSelectorDialog extends JDialog {
         return accepted ? selectedDataset : null;
     }
 
-    public static List<String> detectDatasets(String dataDir) {
-        List<String> datasets = new ArrayList<>();
-        File dir = new File(dataDir);
-        File[] files = dir.listFiles((d, name) -> name.toLowerCase().endsWith(".csv"));
-        if (files != null) {
-            for (File f : files) datasets.add(f.getName());
-        }
-        return datasets;
-    }
 }

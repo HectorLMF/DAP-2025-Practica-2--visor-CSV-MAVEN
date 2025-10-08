@@ -8,6 +8,7 @@ import java.awt.BorderLayout;
 import javax.swing.JLabel;
 import java.util.ArrayList;
 import java.util.List;
+import org.example.util.Utils;
 
 public class BarChartStrategy implements DataVisualizationStrategy {
     private static class OneVarResult {
@@ -27,7 +28,7 @@ public class BarChartStrategy implements DataVisualizationStrategy {
             String etiqueta = data.get(i)[etiquetasCol];
             String datoStr = data.get(i)[datosCol];
             // Etiquetas solo cualitativas
-            if (isNumeric(etiqueta) || isBoolean(etiqueta)) continue;
+            if (Utils.isNumeric(etiqueta) || Utils.isBoolean(etiqueta)) continue;
             // Booleanos
             if (isBoolean && (datoStr.equalsIgnoreCase("true") || datoStr.equalsIgnoreCase("false"))) {
                 if (datoStr.equalsIgnoreCase("true")) trueCount++;
@@ -37,7 +38,7 @@ public class BarChartStrategy implements DataVisualizationStrategy {
                 isBoolean = false;
             }
             // Numéricos
-            if (isNumeric(datoStr)) {
+            if (Utils.isNumeric(datoStr)) {
                 double dato = Double.parseDouble(datoStr.replace(",", "."));
                 results.add(new OneVarResult(etiqueta, dato));
                 continue;
@@ -58,17 +59,6 @@ public class BarChartStrategy implements DataVisualizationStrategy {
             System.out.println(r.etiqueta + " -> " + r.valor);
         }
         return results;
-    }
-    private boolean isNumeric(String str) {
-        try {
-            Double.parseDouble(str.replace(",", "."));
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-    private boolean isBoolean(String str) {
-        return str.equalsIgnoreCase("true") || str.equalsIgnoreCase("false");
     }
     @Override
     public JPanel visualize(List<String[]> data, String[] headers, int etiquetasCol, int datosCol) {

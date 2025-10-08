@@ -1,0 +1,173 @@
+@startuml
+class org.example.Main {
++ {static} void main(String[])
+}
+
+class org.example.columnmodel.ColumnInfo {
+- String name
+- ColumnType type
++ String getName()
++ ColumnType getType()
+}
+
+
+class org.example.DataContext {
+- FileAnalysisStrategy analysisStrategy
+- List<String[]> data
++ void setAnalysisStrategy(FileAnalysisStrategy)
++ void analyze(String)
++ List<String[]> getData()
+}
+
+
+class org.example.ui.DataViewer {
+- JTable table
+- int currentPage
+- int rowsPerPage
+- List<String[]> rows
+- java.util.List<ColumnInfo> columnInfos
+- JComboBox<ComboColumnItem> datosYCombo
+- JPanel topPanel
+- void updateTable()
+- void updateTableWithColumn(int)
+- void showChartWindow(DataVisualizationStrategy,String[],int,int,int)
+- int findComboIndex(JComboBox<ComboColumnItem>,int)
+}
+
+
+class org.example.ui.DataViewer$ColumnTypeCellRenderer {
+- java.util.List<ColumnInfo> columnInfos
++ java.awt.Component getTableCellRendererComponent(JTable,Object,boolean,boolean,int,int)
+}
+
+
+class org.example.ui.DataViewer$ComboColumnItem {
++ String name
++ int index
++ String toString()
+}
+
+
+class org.example.ui.ChartWindow {
+- int findComboIndex(JComboBox<DataViewer.ComboColumnItem>,int)
+}
+
+class org.example.analysis.ColumnAnalyzer {
++ void analyzeColumns(List<String[]>)
+- ColumnAnalysisStrategy detectStrategy(List<String>)
+}
+
+class org.example.ui.DatasetSelectorDialog {
+- JComboBox<String> datasetCombo
+- String selectedDataset
+- boolean accepted
++ String getSelectedDataset()
+}
+
+
+enum org.example.columnmodel.ColumnType {
++  CUANTITATIVA
++  CUALITATIVA
+}
+
+class org.example.CsvAnalysisStrategyTest {
++ void testAnalyzeCsv()
+}
+
+class org.example.visualization.PieChartStrategy {
++ JPanel visualize(List<String[]>,String[],int,int)
++ JPanel visualize(List<String[]>,String[],int,int,int)
++ List<String> getProcessedData(List<String[]>,int,int,int)
+}
+
+interface org.example.analysis.ColumnAnalysisStrategy {
+~ void analyzeColumn(String,List<String>)
+}
+
+class org.example.analysis.XmlAnalysisStrategy {
++ List<String[]> analyze(String)
+}
+
+class org.example.analysis.QuantitativeColumnStrategy {
++ void analyzeColumn(String,List<String>)
+}
+
+class org.example.visualization.GroupedBarChartStrategy {
++ JPanel visualize(List<String[]>,String[],int,int)
++ JPanel visualize(List<String[]>,String[],int,int,int)
++ List<String> getProcessedData(List<String[]>,int,int,int)
+}
+
+class org.example.visualization.BarChartStrategy {
+- List<OneVarResult> processOneVariableData(List<String[]>,int,int)
++ JPanel visualize(List<String[]>,String[],int,int)
++ JPanel visualize(List<String[]>,String[],int,int,int)
++ List<String> getProcessedData(List<String[]>,int,int,int)
+}
+
+class org.example.visualization.BarChartStrategy$OneVarResult {
+~ String etiqueta
+~ double valor
+}
+
+interface org.example.visualization.DataVisualizationStrategy {
+~ JPanel visualize(List<String[]>,String[],int,int)
+~ JPanel visualize(List<String[]>,String[],int,int,int)
+~ List<String> getProcessedData(List<String[]>,int,int,int)
+}
+
+interface org.example.analysis.FileAnalysisStrategy {
+~ List<String[]> analyze(String)
+}
+
+class org.example.util.Utils {
++ {static} boolean isNumeric(String)
++ {static} boolean isBoolean(String)
++ {static} List<String> detectDatasets(String)
++ {static} void downloadUrlToFile(URL,Path)
+}
+
+class org.example.visualization.ScatterPlotStrategy {
++ JPanel visualize(List<String[]>,String[],int,int)
++ JPanel visualize(List<String[]>,String[],int,int,boolean)
++ JPanel visualize(List<String[]>,String[],int,int,int)
+- JPanel createScatterPanel(List<String[]>,String[],int,int,int,boolean)
++ List<String> getProcessedData(List<String[]>,int,int,int)
+}
+
+class org.example.analysis.QualitativeColumnStrategy {
++ void analyzeColumn(String,List<String>)
+}
+
+class org.example.util.Paginator {
+- List<T> items
+- int pageSize
++ int getTotalPages()
++ List<T> getPage(int)
++ int getPageSize()
+}
+
+
+class org.example.analysis.CsvAnalysisStrategy {
+- String[] parseCsvLine(String)
++ List<String[]> analyze(String)
+}
+
+
+
+org.example.ui.JFrame <|-- org.example.ui.DataViewer
+org.example.ui.DataViewer +.. org.example.ui.DataViewer$ColumnTypeCellRenderer
+org.example.ui.DefaultTableCellRenderer <|-- org.example.ui.DataViewer$ColumnTypeCellRenderer
+org.example.ui.DataViewer +.. org.example.ui.DataViewer$ComboColumnItem
+org.example.ui.JFrame <|-- org.example.ui.ChartWindow
+org.example.ui.JDialog <|-- org.example.ui.DatasetSelectorDialog
+org.example.visualization.DataVisualizationStrategy <|.. org.example.visualization.PieChartStrategy
+org.example.analysis.FileAnalysisStrategy <|.. org.example.analysis.XmlAnalysisStrategy
+org.example.analysis.ColumnAnalysisStrategy <|.. org.example.analysis.QuantitativeColumnStrategy
+org.example.visualization.DataVisualizationStrategy <|.. org.example.visualization.GroupedBarChartStrategy
+org.example.visualization.DataVisualizationStrategy <|.. org.example.visualization.BarChartStrategy
+org.example.visualization.BarChartStrategy +.. org.example.visualization.BarChartStrategy$OneVarResult
+org.example.visualization.DataVisualizationStrategy <|.. org.example.visualization.ScatterPlotStrategy
+org.example.analysis.ColumnAnalysisStrategy <|.. org.example.analysis.QualitativeColumnStrategy
+org.example.analysis.FileAnalysisStrategy <|.. org.example.analysis.CsvAnalysisStrategy
+@enduml

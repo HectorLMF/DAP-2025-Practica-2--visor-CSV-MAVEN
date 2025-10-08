@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.awt.BorderLayout;
 import javax.swing.JLabel;
+import org.example.util.Utils;
 
 public class PieChartStrategy implements DataVisualizationStrategy {
+    @SuppressWarnings({"rawtypes","unchecked"})
     @Override
     public JPanel visualize(List<String[]> data, String[] headers, int etiquetasCol, int datosCol) {
         System.out.println("[DEBUG] PieChartStrategy.visualize called");
@@ -36,7 +38,7 @@ public class PieChartStrategy implements DataVisualizationStrategy {
             String datoStr = row[datosCol];
             if (etiqueta == null || datoStr == null) continue;
             // Etiquetas solo cualitativas
-            if (isNumeric(etiqueta) || isBoolean(etiqueta)) continue;
+            if (Utils.isNumeric(etiqueta) || Utils.isBoolean(etiqueta)) continue;
             // Detectar tipo de dato
             if (isBoolean && (datoStr.equalsIgnoreCase("true") || datoStr.equalsIgnoreCase("false"))) {
                 if (datoStr.equalsIgnoreCase("true")) trueCount++;
@@ -45,7 +47,7 @@ public class PieChartStrategy implements DataVisualizationStrategy {
             } else {
                 isBoolean = false;
             }
-            if (isNumeric && isNumeric(datoStr)) {
+            if (isNumeric && Utils.isNumeric(datoStr)) {
                 double dato = Double.parseDouble(datoStr.replace(",", "."));
                 dataset.setValue(etiqueta, dato);
                 System.out.println("[DEBUG] PieChart add numeric: " + etiqueta + " -> " + dato);
@@ -107,16 +109,5 @@ public class PieChartStrategy implements DataVisualizationStrategy {
             processedData.add(etiqueta + " - " + datoStr + " - " + valorY);
         }
         return processedData;
-    }
-    private boolean isNumeric(String str) {
-        try {
-            Double.parseDouble(str.replace(",", "."));
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-    private boolean isBoolean(String str) {
-        return str.equalsIgnoreCase("true") || str.equalsIgnoreCase("false");
     }
 }

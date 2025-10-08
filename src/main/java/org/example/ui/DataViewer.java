@@ -13,6 +13,8 @@ import org.example.visualization.ScatterPlotStrategy;
 import org.example.columnmodel.ColumnInfo;
 import org.example.columnmodel.ColumnType;
 import java.awt.event.ActionEvent;
+import org.example.util.Utils;
+import org.example.util.Paginator;
 
 public class DataViewer extends JFrame {
     private JTable table;
@@ -146,7 +148,7 @@ public class DataViewer extends JFrame {
                     String val = rows.get(row)[col];
                     if (val != null && !val.trim().isEmpty()) {
                         noVacios++;
-                        if (isNumeric(val)) cuantitativos++;
+                        if (Utils.isNumeric(val)) cuantitativos++;
                     }
                 }
                 ColumnType tipo = (noVacios > 0 && cuantitativos >= noVacios * 0.8) ? ColumnType.CUANTITATIVA : ColumnType.CUALITATIVA;
@@ -256,247 +258,11 @@ public class DataViewer extends JFrame {
     }
 
     private void showChartWindow(DataVisualizationStrategy strategy, String[] headers, int etiquetasCol, int datosXCol, int datosYCol) {
-        JFrame chartFrame = new JFrame("Gráfica");
-        chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        chartFrame.setSize(900, 600);
-        chartFrame.setLocationRelativeTo(this);
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        JComboBox<ComboColumnItem> etiquetasCombo = new JComboBox<>();
-        JComboBox<ComboColumnItem> datosXCombo = new JComboBox<>();
-        JComboBox<ComboColumnItem> datosYCombo = new JComboBox<>();
-        for (int i = 0; i < columnInfos.size(); i++) {
-            ColumnType tipo = columnInfos.get(i).getType();
-            String nombre = columnInfos.get(i).getName() + (tipo == ColumnType.CUANTITATIVA ? " (cuan)" : " (cual)");
-            if (tipo == ColumnType.CUALITATIVA) {
-                etiquetasCombo.addItem(new ComboColumnItem(nombre, i));
-            }
-            if (tipo == ColumnType.CUANTITATIVA) {
-                datosXCombo.addItem(new ComboColumnItem(nombre, i));
-                datosYCombo.addItem(new ComboColumnItem(nombre, i));
-            }
-        }
-
-        // Detectar si la visualización es una gráfica de barras (1 variable) para simplificar la UI
-        boolean isBar = strategy instanceof org.example.visualization.BarChartStrategy;
-        boolean isPie = strategy instanceof org.example.visualization.PieChartStrategy;
-
-        // Selecciones por defecto (si existen elementos)
-        if (etiquetasCombo.getItemCount() > 0) {
-            int sel = findComboIndex(etiquetasCombo, etiquetasCol);
-            if (sel >= 0 && sel < etiquetasCombo.getItemCount()) etiquetasCombo.setSelectedIndex(sel);
-            else etiquetasCombo.setSelectedIndex(0);
-        }
-        if (datosXCombo.getItemCount() > 0) {
-            int sel = findComboIndex(datosXCombo, datosXCol);
-            if (sel >= 0 && sel < datosXCombo.getItemCount()) datosXCombo.setSelectedIndex(sel);
-            else datosXCombo.setSelectedIndex(0);
-        }
-        if (datosYCombo.getItemCount() > 0) {
-            int sel = findComboIndex(datosYCombo, datosYCol);
-            if (sel >= 0 && sel < datosYCombo.getItemCount()) datosYCombo.setSelectedIndex(sel);
-            else datosYCombo.setSelectedIndex(0);
-        }
-
-        JComboBox<Integer> entriesPerPageCombo = new JComboBox<>(new Integer[]{10, 20, 50, 100, 200});
-        JLabel pageLabel = new JLabel();
-        JButton prevChartPageButton = new JButton("<");
-        JButton nextChartPageButton = new JButton(">");
-        JComboBox<String> sortCombo = new JComboBox<>(new String[]{
-            "Mayor a menor (valor)",
-            "Menor a mayor (valor)",
-        });
-        JLabel ordenandoPorLabel = new JLabel();
-        JPanel controlsPanel = new JPanel();
-
-        // Construir controles según el tipo de gráfico
-        if (isBar) {
-            // Solo etiquetas (cualitativas) y valores (cuantitativos)
-            controlsPanel.add(new JLabel("Etiquetas (X):"));
-            controlsPanel.add(etiquetasCombo);
-            controlsPanel.add(new JLabel("Valores (Y):"));
-            controlsPanel.add(datosXCombo);
-            // Añadir paginación y opciones mínimas también para barras y tartas según petición del usuario
-            controlsPanel.add(new JLabel("Entradas por página:"));
-            controlsPanel.add(entriesPerPageCombo);
-            controlsPanel.add(prevChartPageButton);
-            controlsPanel.add(pageLabel);
-            controlsPanel.add(nextChartPageButton);
-            controlsPanel.add(new JLabel("Ordenar:"));
-            controlsPanel.add(sortCombo);
-            controlsPanel.add(ordenandoPorLabel);
-        } else {
-            // UI completa para otros tipos (2 o 3 controles)
-            controlsPanel.add(new JLabel("Etiquetas:"));
-            controlsPanel.add(etiquetasCombo);
-            controlsPanel.add(new JLabel("Datos X:"));
-            controlsPanel.add(datosXCombo);
-            controlsPanel.add(new JLabel("Datos Y:"));
-            controlsPanel.add(datosYCombo);
-            controlsPanel.add(new JLabel("Entradas por página:"));
-            controlsPanel.add(entriesPerPageCombo);
-            controlsPanel.add(prevChartPageButton);
-            controlsPanel.add(pageLabel);
-            controlsPanel.add(nextChartPageButton);
-            controlsPanel.add(new JLabel("Ordenar:"));
-            controlsPanel.add(sortCombo);
-            controlsPanel.add(ordenandoPorLabel);
-        }
-
-        chartFrame.add(mainPanel);
-
-        final int[] chartPage = {0};
-        final int[] chartEntriesPerPage = {20};
-        entriesPerPageCombo.setSelectedItem(20);
-        sortCombo.setSelectedItem("Menor a mayor (valor)");
-        entriesPerPageCombo.setSelectedItem(100);
-        chartEntriesPerPage[0] = 100;
-        chartPage[0] = 0;
-
-        sortCombo.setModel(new DefaultComboBoxModel<>(new String[]{
-            "Mayor a menor (valor)",
-            "Menor a mayor (valor)"
-        }));
-
-        Runnable updateChart = () -> {
-            java.util.List<String[]> filteredData = new java.util.ArrayList<>(rows.subList(1, rows.size()));
-            int etiquetasColActual = etiquetasCombo.getSelectedItem() != null ? ((ComboColumnItem) etiquetasCombo.getSelectedItem()).index : -1;
-            int datosXColActual = datosXCombo.getSelectedItem() != null ? ((ComboColumnItem) datosXCombo.getSelectedItem()).index : -1;
-            int datosYColActual = datosYCombo.getSelectedItem() != null ? ((ComboColumnItem) datosYCombo.getSelectedItem()).index : -1;
-
-            System.out.println("Valores en formato etiqueta - x - y:");
-            for (String[] row : filteredData) {
-                String etiqueta = etiquetasColActual >= 0 ? row[etiquetasColActual] : "";
-                String x = datosXColActual >= 0 ? row[datosXColActual] : "";
-                String y = datosYColActual >= 0 ? row[datosYColActual] : "";
-                System.out.println(etiqueta + " - " + x + " - " + y);
-            }
-
-            int totalPages = (int) Math.ceil(filteredData.size() / (double) chartEntriesPerPage[0]);
-            int start = chartPage[0] * chartEntriesPerPage[0];
-            int end = Math.min(start + chartEntriesPerPage[0], filteredData.size());
-            java.util.List<String[]> pageData = filteredData.subList(start, end);
-            pageLabel.setText("Página " + (chartPage[0] + 1) + " de " + totalPages);
-            java.util.List<String[]> chartRows = new java.util.ArrayList<>();
-            chartRows.add(headers);
-            chartRows.addAll(pageData);
-
-            // Llamar a la estrategia con el orden correcto de parámetros: (etiquetasCol, datosCol)
-            JPanel chartPanelSwing = null;
-            try {
-                if (isBar || isPie) {
-                    // Seguridad: asegurarse de que hay columnas seleccionadas válidas
-                    if (etiquetasColActual < 0 || datosXColActual < 0) {
-                        JPanel placeholder = new JPanel(new BorderLayout());
-                        placeholder.add(new JLabel("Selecciona columnas válidas: etiquetas cualitativas y valores cuantitativos."), BorderLayout.CENTER);
-                        chartPanelSwing = placeholder;
-                    } else {
-                        chartPanelSwing = strategy.visualize(chartRows, headers, etiquetasColActual, datosXColActual);
-                    }
-                } else {
-                    // Para gráficas que usan 2 variables (por ejemplo dispersión) usamos la versión de 5 argumentos
-                    if (etiquetasColActual < 0 || datosXColActual < 0 || datosYColActual < 0) {
-                        JPanel placeholder = new JPanel(new BorderLayout());
-                        placeholder.add(new JLabel("Selecciona columnas válidas para la gráfica (etiquetas y dos variables)."), BorderLayout.CENTER);
-                        chartPanelSwing = placeholder;
-                    } else {
-                        chartPanelSwing = strategy.visualize(chartRows, headers, etiquetasColActual, datosXColActual, datosYColActual);
-                    }
-                }
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
-
-            mainPanel.removeAll();
-            if (chartPanelSwing != null) {
-                mainPanel.add(chartPanelSwing, BorderLayout.CENTER);
-            } else {
-                JOptionPane.showMessageDialog(this, "Error: No se pudo generar la gráfica.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-            mainPanel.add(topPanel, BorderLayout.NORTH);
-            mainPanel.add(controlsPanel, BorderLayout.SOUTH);
-            mainPanel.revalidate();
-            mainPanel.repaint();
-        };
-
-        Runnable updateOrdenandoPorLabel = () -> {
-            String sortType = (String) sortCombo.getSelectedItem();
-            ComboColumnItem etiquetasItem = (ComboColumnItem) etiquetasCombo.getSelectedItem();
-            ComboColumnItem datosItem = (ComboColumnItem) datosXCombo.getSelectedItem();
-            String campo;
-            if (sortType != null) {
-                if (sortType.startsWith("Alfabético")) {
-                    campo = etiquetasItem != null ? etiquetasItem.name : "";
-                } else {
-                    campo = datosItem != null ? datosItem.name : "";
-                }
-                ordenandoPorLabel.setText("Ordenando por: " + campo);
-            } else {
-                ordenandoPorLabel.setText("");
-            }
-        };
-
-        entriesPerPageCombo.addActionListener(e -> {
-            Integer sel = (Integer) entriesPerPageCombo.getSelectedItem();
-            chartEntriesPerPage[0] = sel != null ? sel : chartEntriesPerPage[0];
-            chartPage[0] = 0;
-            updateChart.run();
-        });
-        prevChartPageButton.addActionListener(e -> {
-            if (chartPage[0] > 0) {
-                chartPage[0]--;
-                updateChart.run();
-            }
-        });
-        nextChartPageButton.addActionListener(e -> {
-            int totalPages = (int) Math.ceil((rows.size()-1) / (double) chartEntriesPerPage[0]);
-            if (chartPage[0] < totalPages-1) {
-                chartPage[0]++;
-                updateChart.run();
-            }
-        });
-        sortCombo.addActionListener(e -> {
-            chartPage[0] = 0;
-            updateChart.run();
-            updateOrdenandoPorLabel.run();
-
-            java.util.List<String[]> filteredData = new java.util.ArrayList<>(rows.subList(1, rows.size()));
-            System.out.println("Valores proyectados en la gráfica de dispersión:");
-            for (String[] r : filteredData) {
-                System.out.println(java.util.Arrays.toString(r));
-            }
-
-            System.out.println("Tooltips en la gráfica de dispersión:");
-            for (String[] r : filteredData) {
-                String tooltip = r[etiquetasCombo.getSelectedIndex() >= 0 ? etiquetasCombo.getSelectedIndex() : 0];
-                System.out.println((tooltip != null ? tooltip : "(sin tooltip)"));
-            }
-        });
-        etiquetasCombo.addActionListener(e -> {
-            updateChart.run();
-            updateOrdenandoPorLabel.run();
-        });
-        datosXCombo.addActionListener(e -> {
-            updateChart.run();
-            updateOrdenandoPorLabel.run();
-        });
-        updateChart.run();
-        updateOrdenandoPorLabel.run();
-        chartFrame.setVisible(true);
+        // Delegar la ventana de la gráfica a ChartWindow (refactor)
+        new ChartWindow(this, strategy, rows, headers, columnInfos, etiquetasCol, datosXCol, datosYCol);
     }
 
     // Métodos auxiliares
-    private boolean isNumeric(String str) {
-        if (str == null) return false;
-        str = str.trim().replace("%", "").replace(" ", "");
-        if (str.isEmpty()) return false;
-        try {
-            Double.parseDouble(str.replace(",", "."));
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     static class ColumnTypeCellRenderer extends DefaultTableCellRenderer {
         private final java.util.List<ColumnInfo> columnInfos;
         public ColumnTypeCellRenderer(java.util.List<ColumnInfo> columnInfos) {
@@ -504,7 +270,13 @@ public class DataViewer extends JFrame {
         }
         @Override
         public java.awt.Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            // Usar columnInfos para añadir un tooltip descriptivo a las celdas
+            if (columnInfos != null && column >= 0 && column < columnInfos.size()) {
+                String colName = columnInfos.get(column).getName();
+                if (c instanceof JComponent) ((JComponent)c).setToolTipText(colName);
+            }
+            return c;
         }
     }
 
