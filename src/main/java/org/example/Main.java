@@ -14,10 +14,7 @@ public class Main {
         javax.swing.SwingUtilities.invokeLater(() -> {
             String dataDir = "data";
             List<String> datasets = DatasetSelectorDialog.detectDatasets(dataDir);
-            if (datasets.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No se han encontrado datasets en la carpeta 'data'.", "Error", JOptionPane.ERROR_MESSAGE);
-                System.exit(0);
-            }
+            // Mostrar el diálogo de selección siempre al iniciar (aunque no haya archivos CSV detectados)
             DatasetSelectorDialog dialog = new DatasetSelectorDialog(null, datasets);
             dialog.setVisible(true);
             String selected = dialog.getSelectedDataset();
