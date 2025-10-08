@@ -1,0 +1,57 @@
+@startuml
+class org.example.Main {
++ {static} void main(String[])
+}
+
+class org.example.context.DataContext {
+- FileAnalysisStrategy analysisStrategy
+- List<String[]> data
++ void setAnalysisStrategy(FileAnalysisStrategy)
++ void analyze(String)
++ List<String[]> getData()
+}
+
+
+interface org.example.visualization.DataVisualizationStrategy {
+~ JPanel visualize(List<String[]>,String[],int)
+}
+
+class org.example.ui.DataViewer {
+- JTable table
+- DataContext context
+- int currentPage
+- int rowsPerPage
+- List<String[]> rows
+- void updateTable()
+- void applyFilter(String)
+}
+
+
+class org.example.ui.DatasetSelectorDialog {
+- JComboBox<String> datasetCombo
+- String selectedDataset
+- boolean accepted
++ String getSelectedDataset()
++ {static} List<String> detectDatasets(String)
+}
+
+
+interface org.example.analysis.FileAnalysisStrategy {
+~ Object analyze(String)
+}
+
+class org.example.analysis.XmlAnalysisStrategy {
++ List<String[]> analyze(String)
+}
+
+class org.example.analysis.CsvAnalysisStrategy {
++ List<String[]> analyze(String)
+}
+
+
+
+org.example.ui.JFrame <|-- org.example.ui.DataViewer
+org.example.ui.JDialog <|-- org.example.ui.DatasetSelectorDialog
+org.example.analysis.FileAnalysisStrategy <|.. org.example.analysis.XmlAnalysisStrategy
+org.example.analysis.FileAnalysisStrategy <|.. org.example.analysis.CsvAnalysisStrategy
+@enduml

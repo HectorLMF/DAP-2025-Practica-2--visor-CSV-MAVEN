@@ -1,20 +1,20 @@
 package org.example.context;
 
-import org.example.analysis.DataAnalysisStrategy;
-import org.example.visualization.DataVisualizationStrategy;
+import org.example.analysis.FileAnalysisStrategy;
+import java.util.List;
 
 public class DataContext {
-    private DataAnalysisStrategy analysisStrategy;
-    private DataVisualizationStrategy visualizationStrategy;
+    private FileAnalysisStrategy analysisStrategy;
+    private List<String[]> data;
 
-    public void setAnalysisStrategy(DataAnalysisStrategy strategy) {
+    public void setAnalysisStrategy(FileAnalysisStrategy strategy) {
         this.analysisStrategy = strategy;
     }
-    public void setVisualizationStrategy(DataVisualizationStrategy strategy) {
-        this.visualizationStrategy = strategy;
+    public void analyze(String filePath) throws Exception {
+        Object result = analysisStrategy.analyze(filePath);
+        this.data = (List<String[]>) result;
     }
-    public void execute(String url) throws Exception {
-        Object data = analysisStrategy.analyze(url);
-        visualizationStrategy.visualize(data);
+    public List<String[]> getData() {
+        return data;
     }
 }

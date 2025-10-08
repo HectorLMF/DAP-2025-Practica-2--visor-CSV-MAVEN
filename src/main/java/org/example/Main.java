@@ -1,22 +1,21 @@
 package org.example;
 
-import org.example.analysis.BMBandInfoCsvAnalysisStrategy;
-import org.example.analysis.DataAnalysisStrategy;
-import org.example.ui.BandsViewer;
+import org.example.analysis.CsvAnalysisStrategy;
+import org.example.analysis.XmlAnalysisStrategy;
+import org.example.context.DataContext;
+import org.example.ui.DataViewer;
 import org.example.ui.DatasetSelectorDialog;
 
 import javax.swing.*;
 import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
         javax.swing.SwingUtilities.invokeLater(() -> {
             String dataDir = "data";
             List<String> datasets = DatasetSelectorDialog.detectDatasets(dataDir);
             if (datasets.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No se han encontrado datasets CSV en la carpeta 'data'.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null, "No se han encontrado datasets en la carpeta 'data'.", "Error", JOptionPane.ERROR_MESSAGE);
                 System.exit(0);
             }
             DatasetSelectorDialog dialog = new DatasetSelectorDialog(null, datasets);
@@ -26,9 +25,19 @@ public class Main {
                 System.exit(0);
             }
             String datasetPath = dataDir + "/" + selected;
-            DataAnalysisStrategy strategy = new BMBandInfoCsvAnalysisStrategy(datasetPath);
-            BandsViewer viewer = new BandsViewer(strategy);
-            viewer.setVisible(true);
+            DataContext context = new DataContext();
+            try {
+                if (selected.toLowerCase().endsWith(".xml")) {
+                    context.setAnalysisStrategy(new XmlAnalysisStrategy());
+                } else {
+                    context.setAnalysisStrategy(new CsvAnalysisStrategy());
+                }
+                context.analyze(datasetPath);
+                DataViewer viewer = new DataViewer(context);
+                viewer.setVisible(true);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(null, "Error al analizar el archivo: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
     }
 }
