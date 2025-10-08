@@ -1,6 +1,7 @@
 package org.example.analysis;
 
-public interface FileAnalysisStrategy {
-    Object analyze(String filePath) throws Exception;
-}
+import java.util.List;
 
+public interface FileAnalysisStrategy {
+    List<String[]> analyze(String filePath) throws Exception;
+}

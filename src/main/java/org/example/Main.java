@@ -2,7 +2,7 @@ package org.example;
 
 import org.example.analysis.CsvAnalysisStrategy;
 import org.example.analysis.XmlAnalysisStrategy;
-import org.example.context.DataContext;
+import org.example.DataContext;
 import org.example.ui.DataViewer;
 import org.example.ui.DatasetSelectorDialog;
 

@@ -1,6 +1,5 @@
 package org.example.analysis;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class XmlAnalysisStrategy implements FileAnalysisStrategy {
