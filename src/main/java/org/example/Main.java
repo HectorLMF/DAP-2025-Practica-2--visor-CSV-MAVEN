@@ -33,6 +33,9 @@ public class Main {
                     context.setAnalysisStrategy(new CsvAnalysisStrategy());
                 }
                 context.analyze(datasetPath);
+                // Análisis de columnas usando el patrón Strategy
+                java.util.List<String[]> datos = context.getData();
+                new org.example.analysis.ColumnAnalyzer().analyzeColumns(datos);
                 DataViewer viewer = new DataViewer(context);
                 viewer.setVisible(true);
             } catch (Exception ex) {

@@ -57,6 +57,11 @@ public class PieChartStrategy implements DataVisualizationStrategy {
         );
         return new ChartPanel(chart);
     }
+    @Override
+    public JPanel visualize(List<String[]> data, String[] headers, int etiquetasCol, int datosCol, int datosYCol) {
+        // Ignora datosYCol, delega al método de 4 argumentos
+        return visualize(data, headers, etiquetasCol, datosCol);
+    }
     private boolean isNumeric(String str) {
         try {
             Double.parseDouble(str.replace(",", "."));

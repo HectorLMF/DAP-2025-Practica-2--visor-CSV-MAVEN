@@ -16,7 +16,7 @@ public class BarChartStrategy implements DataVisualizationStrategy {
         }
     }
     private List<OneVarResult> processOneVariableData(List<String[]> data, int etiquetasCol, int datosCol) {
-        java.util.Map<String, Double> resultMap = new java.util.HashMap<>();
+        java.util.List<OneVarResult> results = new java.util.ArrayList<>();
         int trueCount = 0, falseCount = 0;
         boolean isBoolean = true;
         for (int i = 1; i < data.size(); i++) {
@@ -35,23 +35,19 @@ public class BarChartStrategy implements DataVisualizationStrategy {
             // Numéricos
             if (isNumeric(datoStr)) {
                 double dato = Double.parseDouble(datoStr.replace(",", "."));
-                resultMap.put(etiqueta, dato);
+                results.add(new OneVarResult(etiqueta, dato));
                 continue;
             }
             // Listas
             if (datoStr.startsWith("[") && datoStr.endsWith("]")) {
                 int count = datoStr.substring(1, datoStr.length()-1).split(",").length;
-                resultMap.put(etiqueta, (double) count);
+                results.add(new OneVarResult(etiqueta, (double) count));
                 continue;
             }
         }
-        java.util.List<OneVarResult> results = new java.util.ArrayList<>();
-        for (var entry : resultMap.entrySet()) {
-            results.add(new OneVarResult(entry.getKey(), entry.getValue()));
-        }
-        if (isBoolean && (trueCount > 0 || falseCount > 0)) {
-            results.add(new OneVarResult("True", trueCount));
-            results.add(new OneVarResult("False", falseCount));
+        System.out.println("[DEBUG] Datos usados en la gráfica de barras (BarChartStrategy):");
+        for (OneVarResult r : results) {
+            System.out.println(r.etiqueta + " -> " + r.valor);
         }
         return results;
     }
@@ -79,5 +75,10 @@ public class BarChartStrategy implements DataVisualizationStrategy {
             dataset
         );
         return new ChartPanel(chart);
+    }
+    @Override
+    public JPanel visualize(List<String[]> data, String[] headers, int etiquetasCol, int datosCol, int datosYCol) {
+        // Ignora datosYCol, delega al método de 4 argumentos
+        return visualize(data, headers, etiquetasCol, datosCol);
     }
 }
